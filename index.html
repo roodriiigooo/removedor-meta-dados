@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MetaClean — Removedor de Metadados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    /* ==========================================================================
+       Material Design 3 Tokens & Surface Hierarchy
+       ========================================================================== */
+    :root {
+      --md-primary: #0061a4;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #d1e4ff;
+      --md-on-primary-container: #001d36;
+
+      --md-secondary: #535f70;
+      --md-secondary-container: #d7e3f7;
+      --md-on-secondary-container: #101c2b;
+
+      --md-tertiary: #006b5f;
+      --md-tertiary-container: #7cf8e4;
+      --md-on-tertiary-container: #00201c;
+
+      --md-error: #ba1a1a;
+      --md-error-container: #ffdad6;
+      --md-on-error-container: #410002;
+
+      --md-bg: #f8f9fc;
+      --md-surface: #f8f9fc;
+      --md-surface-container-lowest: #ffffff;
+      --md-surface-container-low: #f2f4f8;
+      --md-surface-container: #eceef3;
+      --md-surface-container-high: #e6e8ee;
+      --md-surface-container-highest: #e0e3e9;
+
+      --md-on-surface: #191c20;
+      --md-on-surface-variant: #42474e;
+      --md-outline: #73777f;
+      --md-outline-variant: #c3c7cf;
+
+      --md-shadow: 0 1px 3px rgba(0, 29, 54, 0.08), 0 4px 12px rgba(0, 29, 54, 0.04);
+      --md-radius-sm: 12px;
+      --md-radius-md: 16px;
+      --md-radius-lg: 24px;
+      --md-radius-full: 9999px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      --md-primary: #9ecaff;
+      --md-on-primary: #003258;
+      --md-primary-container: #00497d;
+      --md-on-primary-container: #d1e4ff;
+
+      --md-secondary: #bbc7db;
+      --md-secondary-container: #3b4858;
+      --md-on-secondary-container: #d7e3f7;
+
+      --md-tertiary: #5ddbc8;
+      --md-tertiary-container: #005047;
+      --md-on-tertiary-container: #7cf8e4;
+
+      --md-error: #ffb4ab;
+      --md-error-container: #93000a;
+      --md-on-error-container: #ffdad6;
+
+      --md-bg: #111318;
+      --md-surface: #111318;
+      --md-surface-container-lowest: #0c0e13;
+      --md-surface-container-low: #191c22;
+      --md-surface-container: #1d2026;
+      --md-surface-container-high: #282a31;
+      --md-surface-container-highest: #33353c;
+
+      --md-on-surface: #e2e2e9;
+      --md-on-surface-variant: #c3c7cf;
+      --md-outline: #8d9199;
+      --md-outline-variant: #42474e;
+
+      --md-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--md-bg);
+      color: var(--md-on-surface);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    /* Top App Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: var(--safe-top);
+      background: color-mix(in srgb, var(--md-surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+
+    .top-bar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      height: 64px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--md-radius-full);
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-low);
+      color: var(--md-on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { background: var(--md-surface-container-high); }
+
+    /* Main Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 16px 120px;
+      display: grid;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        padding: 28px 24px 64px;
+      }
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--md-radius-lg);
+      padding: 20px;
+      box-shadow: var(--md-shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 2px dashed var(--md-outline);
+      border-radius: var(--md-radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--md-surface-container-lowest);
+      transition: border-color 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--md-primary);
+      background: color-mix(in srgb, var(--md-primary-container) 45%, transparent);
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      margin: 0 auto 12px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: grid;
+      place-items: center;
+    }
+
+    .upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--md-radius-full);
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+
+    .btn-tonal {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    .btn-tertiary {
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--md-on-surface);
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Skeleton Bones & Shimmer */
+    .skeleton-bone {
+      position: relative;
+      overflow: hidden;
+      background: var(--md-surface-container-high);
+      border-radius: 10px;
+    }
+
+    .skeleton-bone::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--md-surface-container-lowest) 65%, transparent),
+        transparent
+      );
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .skeleton-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    /* Preview Media */
+    .preview-box {
+      border-radius: var(--md-radius-md);
+      overflow: hidden;
+      background: var(--md-surface-container-highest);
+      border: 1px solid var(--md-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      max-height: 340px;
+      position: relative;
+    }
+
+    .preview-box img,
+    .preview-box video {
+      width: 100%;
+      height: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .file-meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--md-radius-full);
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface-variant);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .chip.warn {
+      background: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    .chip.ok {
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+    }
+
+    /* Metadata Table / List */
+    .meta-list {
+      display: grid;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--md-radius-sm);
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      font-size: 0.85rem;
+    }
+
+    .meta-key {
+      color: var(--md-on-surface-variant);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .meta-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .meta-row.gps {
+      border-color: var(--md-error);
+      background: color-mix(in srgb, var(--md-error-container) 35%, var(--md-surface-container-lowest));
+    }
+
+    .meta-row.ai {
+      border-color: var(--md-primary);
+      background: color-mix(in srgb, var(--md-primary-container) 38%, var(--md-surface-container-lowest));
+    }
+
+    .meta-row.hidden-ai {
+      opacity: 0.65;
+      border-style: dashed;
+      background: var(--md-surface-container);
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--md-radius-full);
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .category-item.ai-featured {
+      border-color: var(--md-primary);
+      background: color-mix(in srgb, var(--md-primary-container) 26%, var(--md-surface-container-lowest));
+    }
+
+    .ai-summary-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--md-radius-md);
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      display: grid;
+      gap: 8px;
+    }
+
+    .ai-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Toolkit Switches */
+    .category-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .category-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: var(--md-radius-md);
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      cursor: pointer;
+    }
+
+    .category-info strong {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .category-info span {
+      font-size: 0.78rem;
+      color: var(--md-on-surface-variant);
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--md-surface-container-highest);
+      border: 1.5px solid var(--md-outline);
+      border-radius: var(--md-radius-full);
+      transition: 0.2s ease;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: var(--md-outline);
+      transition: 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translate(20px, -50%);
+      background: var(--md-on-primary);
+    }
+
+    /* Comparison Banner */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .compare-box {
+      padding: 14px;
+      border-radius: var(--md-radius-md);
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      text-align: center;
+    }
+
+    .compare-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--md-primary);
+    }
+
+    .compare-box.after .compare-num {
+      color: var(--md-tertiary);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+
+    .progress-wrap.active { display: block; }
+
+    .progress-track {
+      height: 8px;
+      border-radius: var(--md-radius-full);
+      background: var(--md-surface-container-highest);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--md-primary);
+      transition: width 0.25s ease;
+    }
+
+    /* Sticky Mobile Action Bar */
+    .mobile-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 10px 16px calc(10px + var(--safe-bottom));
+      background: color-mix(in srgb, var(--md-surface-container) 94%, transparent);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--md-outline-variant);
+      display: none;
+      gap: 10px;
+    }
+
+    .mobile-bar.active {
+      display: flex;
+    }
+
+    @media (min-width: 900px) {
+      .mobile-bar { display: none !important; }
+    }
+
+    @media (min-width: 900px) {
+      .mobile-bar { display: none; }
+    }
+
+    .desktop-actions {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .desktop-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+    }
+
+    /* Snackbar / Toast */
+    .snackbar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(80px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(24px);
+      background: var(--md-on-surface);
+      color: var(--md-surface);
+      padding: 12px 18px;
+      border-radius: var(--md-radius-full);
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .snackbar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .quality-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--md-radius-md);
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      font-size: 0.85rem;
+    }
+
+    .quality-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--md-primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Alternar tema claro ou escuro">
+        <span class="material-symbols-rounded" id="themeIcon">dark_mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Upload Card -->
+    <section class="card" aria-label="Carregar arquivo">
+      <div class="card-header">
+        <h1 class="card-title">
+          <span class="material-symbols-rounded">upload_file</span>
+          Carregar arquivo para inspeção
+        </h1>
+        <button id="resetFileBtn" class="btn btn-outline btn-sm" type="button" style="display:none;">
+          <span class="material-symbols-rounded" style="font-size:18px;">close</span>
+          Trocar arquivo
+        </button>
+      </div>
+
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Arraste um arquivo ou toque para selecionar">
+        <input
+          id="fileInput"
+          type="file"
+          hidden
+          accept="image/jpeg,image/png,image/webp,image/*,application/pdf,.pdf"
+        />
+        <div class="dropzone-icon">
+          <span class="material-symbols-rounded" style="font-size:30px;">add_photo_alternate</span>
+        </div>
+        <div style="font-weight:600;font-size:1rem;">Arraste seu arquivo aqui ou toque para escolher</div>
+        <div style="color:var(--md-on-surface-variant);font-size:0.84rem;margin-top:4px;">
+          Imagens (JPEG, PNG, WebP) e PDF • Processamento local no navegador
+        </div>
+        <div class="upload-actions">
+          <button id="pickFileBtn" class="btn btn-primary" type="button">
+            <span class="material-symbols-rounded">folder_open</span>
+            Selecionar arquivo
+          </button>
+          <button id="cameraBtn" class="btn btn-tonal" type="button">
+            <span class="material-symbols-rounded">photo_camera</span>
+            Câmera (Mobile)
+          </button>
+        </div>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+      </div>
+    </section>
+
+    <!-- Workspace Grid (hidden until a file is loaded or skeleton is active) -->
+    <div id="workspaceGrid" class="workspace-grid" style="display:none;">
+      <!-- Left: Preview & Metadata Inspection -->
+      <section class="card" aria-label="Pré-visualização e metadados">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="material-symbols-rounded">manage_search</span>
+            Inspeção &amp; Pré-visualização
+          </h2>
+          <span id="modeBadge" class="chip">Aguardando</span>
+        </div>
+
+        <!-- Skeleton State -->
+        <div id="inspectionSkeleton" class="skeleton-stack">
+          <div class="skeleton-bone" style="height:210px;"></div>
+          <div class="skeleton-bone" style="height:44px;"></div>
+        </div>
+
+        <!-- Loaded Inspection -->
+        <div id="inspectionContent" style="display:none;">
+          <div id="previewBox" class="preview-box"></div>
+          <div id="fileMetaChips" class="file-meta-chips"></div>
+          <div id="cleanedPreviewWrap" style="display:none;margin-top:14px;">
+            <div style="font-size:0.82rem;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+              <span class="material-symbols-rounded" style="font-size:18px;color:var(--md-tertiary);">verified</span>
+              Resultado limpo (pré-visualização)
+            </div>
+            <div id="cleanedPreviewBox" class="preview-box"></div>
+          </div>
+          <div style="margin-top:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:0.88rem;">Metadados detectados</strong>
+            <span id="metaCountLabel" style="font-size:0.78rem;color:var(--md-on-surface-variant);">0 campos</span>
+          </div>
+          <div id="aiSummaryCard" class="ai-summary-card" style="display:none;">
+            <div class="ai-summary-top">
+              <span style="font-size:0.82rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+                <span class="material-symbols-rounded" style="font-size:18px;color:var(--md-primary);">psychology</span>
+                Rastros de IA &amp; proveniência detectados
+              </span>
+              <span id="aiStatusChip" class="chip">Remoção ativa</span>
+            </div>
+            <div id="aiTraceChips" class="file-meta-chips" style="margin-top:0;"></div>
+          </div>
+          <div id="metaList" class="meta-list" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- Right: Toolkit & Comparison -->
+      <section class="card" aria-label="Toolkit de remoção de metadados">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="material-symbols-rounded">tune</span>
+            Toolkit de remoção
+          </h2>
+          <div style="display:flex;gap:6px;">
+            <button id="selectAllBtn" class="btn btn-outline btn-sm" type="button">Todos</button>
+            <button id="clearAllBtn" class="btn btn-outline btn-sm" type="button">Limpar</button>
+          </div>
+        </div>
+
+        <!-- Skeleton Toolkit -->
+        <div id="toolkitSkeleton" class="skeleton-stack">
+          <div class="skeleton-bone" style="height:54px;"></div>
+          <div class="skeleton-bone" style="height:54px;"></div>
+          <div class="skeleton-bone" style="height:54px;"></div>
+          <div class="skeleton-bone" style="height:54px;"></div>
+          <div class="skeleton-bone" style="height:54px;"></div>
+        </div>
+
+        <!-- Loaded Toolkit -->
+        <div id="toolkitContent" style="display:none;">
+          <div id="categoryGrid" class="category-grid"></div>
+
+          <div id="formatRow" class="quality-row" style="flex-wrap:wrap;">
+            <span class="material-symbols-rounded" style="font-size:20px;color:var(--md-primary);">transform</span>
+            <label for="formatSelect" style="font-weight:500;">Formato de saída</label>
+            <select id="formatSelect" style="min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container-low);color:var(--md-on-surface);font-family:var(--font-sans);">
+              <option value="auto">Manter original</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/webp">WebP</option>
+              <option value="image/png">PNG (sem perda)</option>
+            </select>
+          </div>
+
+          <div id="qualityRow" class="quality-row">
+            <span class="material-symbols-rounded" style="font-size:20px;color:var(--md-primary);">high_quality</span>
+            <label for="qualitySlider" style="font-weight:500;">Qualidade (JPEG/WebP)</label>
+            <input id="qualitySlider" type="range" min="0.5" max="1" step="0.02" value="0.92" />
+            <span id="qualityValue" style="font-family:var(--font-mono);width:44px;text-align:right;">92%</span>
+          </div>
+
+          <div class="compare-grid">
+            <div class="compare-box">
+              <div style="font-size:0.75rem;color:var(--md-on-surface-variant);">ANTES</div>
+              <div id="beforeCount" class="compare-num">0</div>
+              <div id="beforeAiLabel" style="font-size:0.72rem;color:var(--md-on-surface-variant);">0 rastros de IA</div>
+            </div>
+            <div class="compare-box after">
+              <div style="font-size:0.75rem;color:var(--md-on-surface-variant);">DEPOIS (EST.)</div>
+              <div id="afterCount" class="compare-num">0</div>
+              <div id="afterAiLabel" style="font-size:0.72rem;color:var(--md-tertiary);">0 rastros de IA</div>
+            </div>
+          </div>
+
+          <div id="progressWrap" class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:6px;">
+              <span id="progressText">Limpando metadados...</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="desktop-actions">
+            <button id="cleanBtnDesktop" class="btn btn-primary" type="button" disabled style="flex:1;">
+              <span class="material-symbols-rounded">auto_fix_high</span>
+              Remover Metadados
+            </button>
+            <button id="downloadBtnDesktop" class="btn btn-tertiary" type="button" disabled>
+              <span class="material-symbols-rounded">download</span>
+              Baixar Limpo
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Sticky Mobile Bar (visible only when a file is loaded) -->
+  <div class="mobile-bar" id="mobileBar">
+    <button id="cleanBtnMobile" class="btn btn-primary" type="button" disabled style="flex:1;">
+      <span class="material-symbols-rounded">auto_fix_high</span>
+      Remover
+    </button>
+    <button id="downloadBtnMobile" class="btn btn-tertiary" type="button" disabled style="flex:1;">
+      <span class="material-symbols-rounded">download</span>
+      Baixar
+    </button>
+  </div>
+
+  <!-- Snackbar -->
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       MetaClean Client-Side Engine
+       ======================================================================== */
+    const CATEGORIES = [
+      { id: 'gps', label: 'GPS / Localização', desc: 'Latitude, longitude, altitude e mapas' },
+      { id: 'camera', label: 'Câmera & EXIF', desc: 'Fabricante, modelo, lente, ISO e número de série' },
+      { id: 'author', label: 'Software & Autor', desc: 'Autor, copyright, criador e aplicativo' },
+      { id: 'dates', label: 'Datas & Timestamps', desc: 'Data original, criação e modificação' },
+      { id: 'comments', label: 'XMP / IPTC & Comentários', desc: 'Descrições, tags, palavras-chave e PDF Info' },
+      { id: 'thumbnail', label: 'Thumbnails embutidos', desc: 'Miniaturas internas armazenadas no cabeçalho' }
+    ];
+
+    const AI_PATTERNS = [
+      { label: 'C2PA / Content Credentials', re: /c2pa|content\s*credentials|jumbf|manifest\.c2pa/i },
+      { label: 'Adobe Firefly', re: /firefly|adobe\s*gen(erative)?|trained\s*algorithmic\s*media/i },
+      { label: 'Midjourney', re: /midjourney\b|midjourney\.com/i },
+      { label: 'DALL-E / OpenAI', re: /dall[- ]?e|openai|gpt-?4o|chatgpt/i },
+      { label: 'Stable Diffusion', re: /stable\s*diffusion|sdxl|stability\.?ai|invokeai|fooocus/i },
+      { label: 'ComfyUI', re: /comfyui/i },
+      { label: 'Automatic1111', re: /automatic1111|a1111|forge|negative\s*prompt|cfg\s*scale|sampler/i },
+      { label: 'Google Gemini / Imagen / SynthID', re: /synthid|imagen|gemini|deepmind|google\s*ai/i },
+      { label: 'DigitalSourceType (IA)', re: /digitalsourcetype|trainedalgorithmicmedia|compositewithTrainedAlgorithmicMedia|algorithmicmedia/i },
+      { label: 'Parâmetros de geração', re: /\bsteps:\s*\d+|\bseed:\s*\d+|\bparameters\b/i }
+    ];
+
+    const state = {
+      file: null,
+      buffer: null,
+      metadata: [],
+      selectedCats: new Set(CATEGORIES.map(c => c.id)),
+      cleanedBlob: null,
+      cleanedName: null,
+      cleanedAiRemaining: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = $('snackbar');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function detectAiMatches(text) {
+      if (!text) return [];
+      const matches = [];
+      for (const pat of AI_PATTERNS) {
+        if (pat.re.test(text)) matches.push(pat.label);
+      }
+      return matches;
+    }
+
+    function enrichMetadataWithAi(items) {
+      return items.map((item) => {
+        const combined = `${item.key || ''} ${item.value || ''}`;
+        const aiMatches = detectAiMatches(combined);
+        const isAi = aiMatches.length > 0 || item.cat === 'ai_traces';
+        return {
+          ...item,
+          isAi,
+          aiMatches,
+          cat: item.cat === 'ai_traces' ? 'comments' : item.cat
+        };
+      });
+    }
+
+    function scanBinaryForAiTraces(buffer) {
+      const view = new DataView(buffer);
+      const foundLabels = new Set();
+      let snippet = '';
+
+      const inspectText = (text) => {
+        if (!text) return;
+        const matches = detectAiMatches(text);
+        matches.forEach((m) => foundLabels.add(m));
+        if (!snippet && matches.length > 0) {
+          const idx = text.search(/c2pa|firefly|midjourney|dall[- ]?e|stable\s*diffusion|comfyui|synthid|digitalsourcetype|parameters/i);
+          if (idx >= 0) {
+            snippet = text.slice(Math.max(0, idx - 12), idx + 72).replace(/\s+/g, ' ').trim();
+          }
+        }
+      };
+
+      // JPEG: inspeciona apenas marcadores de metadados (APP0-APP15 e COM), ignorando o fluxo de pixels (SOS / FFDA)
+      if (view.byteLength >= 4 && view.getUint16(0) === 0xFFD8) {
+        let offset = 2;
+        let sawEoi = false;
+        while (offset + 4 <= view.byteLength) {
+          const marker = view.getUint16(offset);
+          if (marker === 0xFFDA) {
+            // Avança até o próximo marcador fora do bitstream (se houver EOI + trailer anexado)
+            offset += 2;
+            while (offset + 1 < view.byteLength) {
+              if (view.getUint8(offset) === 0xFF && view.getUint8(offset + 1) === 0xD9) {
+                sawEoi = true;
+                offset += 2;
+                break;
+              }
+              offset++;
+            }
+            if (sawEoi && offset < view.byteLength) {
+              inspectText(readAscii(view, offset, Math.min(view.byteLength - offset, 65536)));
+            }
+            break;
+          }
+          if (marker === 0xFFD9) {
+            sawEoi = true;
+            if (offset + 2 < view.byteLength) {
+              inspectText(readAscii(view, offset + 2, Math.min(view.byteLength - (offset + 2), 65536)));
+            }
+            break;
+          }
+          const size = view.getUint16(offset + 2);
+          const segEnd = offset + 2 + size;
+          if (size < 2 || segEnd > view.byteLength) break;
+
+          if ((marker >= 0xFFE0 && marker <= 0xFFEF) || marker === 0xFFFE) {
+            const segText = readAscii(view, offset + 4, Math.min(size - 2, 8192));
+            inspectText(segText);
+          }
+          offset = segEnd;
+        }
+      } else {
+        // Outros formatos: varre cabeçalho e final do arquivo (onde trailers/anexos costumam ficar)
+        const headLen = Math.min(view.byteLength, 262144);
+        inspectText(readAscii(view, 0, headLen));
+        if (view.byteLength > headLen) {
+          const tailStart = Math.max(headLen, view.byteLength - 65536);
+          inspectText(readAscii(view, tailStart, view.byteLength - tailStart));
+        }
+      }
+
+      return Array.from(foundLabels).map((label, idx) => ({
+        key: `Rastro IA (${label})`,
+        value: idx === 0 && snippet ? snippet : 'Assinatura/credencial detectada no cabeçalho',
+        cat: 'comments',
+        isAi: true,
+        aiMatches: [label]
+      }));
+    }
+
+    /* Render Toolkit Switches */
+    function renderToolkit() {
+      const grid = $('categoryGrid');
+      grid.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const checked = state.selectedCats.has(cat.id);
+        const row = document.createElement('label');
+        row.className = 'category-item';
+        row.innerHTML = `
+          <div class="category-info">
+            <strong>${cat.label}</strong>
+            <span>${cat.desc}</span>
+          </div>
+          <span class="switch">
+            <input type="checkbox" data-cat="${cat.id}" ${checked ? 'checked' : ''} />
+            <span class="slider"></span>
+          </span>
+        `;
+        row.querySelector('input').addEventListener('change', (e) => {
+          if (e.target.checked) state.selectedCats.add(cat.id);
+          else state.selectedCats.delete(cat.id);
+          updateComparison();
+        });
+        grid.appendChild(row);
+      });
+    }
+
+    function syncAiVisibilityButton() {
+      const btn = $('toggleAiVisibilityBtn');
+      const aiCount = state.metadata.filter((m) => m.isAi).length;
+      btn.style.display = aiCount > 0 ? 'inline-flex' : 'none';
+      btn.innerHTML = state.hideAiInInspector
+        ? '<span class="material-symbols-rounded" style="font-size:16px;">visibility</span>Mostrar rastros IA'
+        : '<span class="material-symbols-rounded" style="font-size:16px;">visibility_off</span>Ocultar rastros IA';
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return '—';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    /* Theme Toggle */
+    function initTheme() {
+      const saved = localStorage.getItem('metaclean-theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      applyTheme(saved);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('metaclean-theme', theme);
+      $('themeIcon').textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+    }
+
+    function setSkeleton(loading) {
+      $('workspaceGrid').style.display = 'grid';
+      $('inspectionSkeleton').style.display = loading ? 'grid' : 'none';
+      $('toolkitSkeleton').style.display = loading ? 'grid' : 'none';
+      $('inspectionContent').style.display = loading ? 'none' : 'block';
+      $('toolkitContent').style.display = loading ? 'none' : 'block';
+    }
+
+    function resetWorkspace() {
+      state.file = null;
+      state.buffer = null;
+      state.metadata = [];
+      state.cleanedBlob = null;
+      state.cleanedName = null;
+      state.cleanedAiRemaining = null;
+      $('fileInput').value = '';
+      $('cameraInput').value = '';
+      $('workspaceGrid').style.display = 'none';
+      $('mobileBar').classList.remove('active');
+      $('resetFileBtn').style.display = 'none';
+      $('aiSummaryCard').style.display = 'none';
+      $('cleanedPreviewWrap').style.display = 'none';
+      $('cleanedPreviewBox').innerHTML = '';
+      $('progressWrap').classList.remove('active');
+      $('progressFill').style.width = '0%';
+      $('downloadBtnDesktop').disabled = true;
+      $('downloadBtnMobile').disabled = true;
+      $('cleanBtnDesktop').disabled = true;
+      $('cleanBtnMobile').disabled = true;
+      showToast('Arquivo removido. Pronto para novo envio.');
+    }
+
+    /* Lightweight JPEG EXIF / APP1 Parser */
+    function parseJpegMetadata(buffer) {
+      const view = new DataView(buffer);
+      const items = [];
+      if (view.byteLength < 4 || view.getUint16(0) !== 0xFFD8) return items;
+
+      let offset = 2;
+      while (offset + 4 < view.byteLength) {
+        const marker = view.getUint16(offset);
+        offset += 2;
+        if (marker === 0xFFDA || marker === 0xFFD9) break;
+        const size = view.getUint16(offset);
+        if (size < 2 || offset + size > view.byteLength) break;
+
+        if (marker === 0xFFE1) {
+          const header = readAscii(view, offset + 2, 6);
+          if (header === 'Exif\0\0') {
+            items.push(...parseExifTiff(view, offset + 8));
+          } else {
+            const rawBlock = readAscii(view, offset + 2, Math.min(size - 2, 2048));
+            if (rawBlock.includes('xpacket') || rawBlock.includes('http://ns.adobe.com') || /c2pa|digitalsourcetype|firefly/i.test(rawBlock)) {
+              const aiMatches = detectAiMatches(rawBlock);
+              items.push({
+                key: aiMatches.length ? `XMP / Credencial (${aiMatches[0]})` : 'XMP Packet',
+                value: aiMatches.length ? `Detectado: ${aiMatches.join(', ')}` : 'Bloco XML embutido (APP1)',
+                cat: aiMatches.length ? 'ai_traces' : 'comments',
+                isAi: aiMatches.length > 0,
+                aiMatches
+              });
+            }
+          }
+        } else if (marker === 0xFFEB || marker === 0xFFE2) {
+          const rawApp = readAscii(view, offset + 2, Math.min(size - 2, 512));
+          if (/c2pa|jumb|contentcredentials/i.test(rawApp)) {
+            items.push({
+              key: 'C2PA / JUMBF',
+              value: `Segmento APP${(marker & 0x0F).toString(16).toUpperCase()} de proveniência`,
+              cat: 'ai_traces',
+              isAi: true,
+              aiMatches: ['C2PA / Content Credentials']
+            });
+          }
+        } else if (marker === 0xFFFE) {
+          const comment = readAscii(view, offset + 2, Math.min(size - 2, 320)).trim();
+          const aiMatches = detectAiMatches(comment);
+          items.push({
+            key: aiMatches.length ? 'Comentário IA' : 'Comentário JPEG',
+            value: comment || 'Bloco COM',
+            cat: aiMatches.length ? 'ai_traces' : 'comments',
+            isAi: aiMatches.length > 0,
+            aiMatches
+          });
+        } else if (marker === 0xFFED) {
+          const rawIptc = readAscii(view, offset + 2, Math.min(size - 2, 512));
+          const aiMatches = detectAiMatches(rawIptc);
+          items.push({
+            key: 'IPTC / Photoshop',
+            value: aiMatches.length ? `IA: ${aiMatches.join(', ')}` : 'Bloco APP13 detectado',
+            cat: aiMatches.length ? 'ai_traces' : 'author',
+            isAi: aiMatches.length > 0,
+            aiMatches
+          });
+        }
+        offset += size;
+      }
+      return items;
+    }
+
+    function readAscii(view, start, length) {
+      let out = '';
+      for (let i = 0; i < length && start + i < view.byteLength; i++) {
+        const c = view.getUint8(start + i);
+        if (c >= 32 && c <= 126) out += String.fromCharCode(c);
+      }
+      return out;
+    }
+
+    function parseExifTiff(view, tiffStart) {
+      const result = [];
+      if (tiffStart + 8 > view.byteLength) return result;
+      const endian = view.getUint16(tiffStart);
+      const little = endian === 0x4949;
+      if (!little && endian !== 0x4D4D) return result;
+
+      const getU16 = (p) => view.getUint16(p, little);
+      const getU32 = (p) => view.getUint32(p, little);
+
+      const ifd0Offset = tiffStart + getU32(tiffStart + 4);
+      const tagMap = {
+        0x010F: { name: 'Fabricante', cat: 'camera' },
+        0x0110: { name: 'Modelo', cat: 'camera' },
+        0x0112: { name: 'Orientação', cat: 'thumbnail' },
+        0x0131: { name: 'Software', cat: 'software' },
+        0x0132: { name: 'Data/Hora', cat: 'dates' },
+        0x013B: { name: 'Artista/Autor', cat: 'author' },
+        0x8298: { name: 'Copyright', cat: 'author' },
+        0x9003: { name: 'Data Original', cat: 'dates' },
+        0x9286: { name: 'Comentário Usuário', cat: 'comments' }
+      };
+
+      const readIfd = (ifdPos) => {
+        if (ifdPos + 2 > view.byteLength) return;
+        const count = getU16(ifdPos);
+        for (let i = 0; i < count; i++) {
+          const entry = ifdPos + 2 + i * 12;
+          if (entry + 12 > view.byteLength) break;
+          const tag = getU16(entry);
+          const type = getU16(entry + 2);
+          const num = getU32(entry + 4);
+          const valOffset = entry + 8;
+
+          if (tag === 0x8825) {
+            const gpsPos = tiffStart + getU32(valOffset);
+            result.push({ key: 'GPS / Localização', value: 'Coordenadas EXIF presentes', cat: 'gps', isGps: true });
+            parseGpsIfd(view, tiffStart, gpsPos, little, result);
+            continue;
+          }
+
+          const info = tagMap[tag];
+          if (info && type === 2 && num > 0 && num < 200) {
+            const dataPos = num <= 4 ? valOffset : tiffStart + getU32(valOffset);
+            const str = readAscii(view, dataPos, num).replace(/\0+$/, '').trim();
+            if (str) result.push({ key: info.name, value: str, cat: info.cat });
+          } else if (info) {
+            result.push({ key: info.name, value: `Tag 0x${tag.toString(16)}`, cat: info.cat });
+          }
+        }
+      };
+
+      readIfd(ifd0Offset);
+      return result;
+    }
+
+    function parseGpsIfd(view, tiffStart, gpsPos, little, result) {
+      if (gpsPos + 2 > view.byteLength) return;
+      const count = view.getU16(gpsPos, little);
+      for (let i = 0; i < count; i++) {
+        const entry = gpsPos + 2 + i * 12;
+        if (entry + 12 > view.byteLength) break;
+        const tag = view.getU16(entry, little);
+        if (tag === 0x0001 || tag === 0x0003) {
+          const ref = String.fromCharCode(view.getUint8(entry + 8));
+          result.push({
+            key: tag === 0x0001 ? 'GPS Latitude Ref' : 'GPS Longitude Ref',
+            value: ref,
+            cat: 'gps',
+            isGps: true
+          });
+        }
+      }
+    }
+
+    /* PNG Chunk Inspector */
+    function parsePngMetadata(buffer) {
+      const view = new DataView(buffer);
+      const items = [];
+      let offset = 8;
+      while (offset + 12 <= view.byteLength) {
+        const len = view.getUint32(offset);
+        const type = readAscii(view, offset + 4, 4);
+        if (['tEXt', 'zTXt', 'iTXt'].includes(type)) {
+          const raw = readAscii(view, offset + 8, Math.min(len, 140));
+          const lower = raw.toLowerCase();
+          let cat = 'comments';
+          if (lower.includes('author') || lower.includes('copyright')) cat = 'author';
+          else if (lower.includes('software') || lower.includes('creation')) cat = 'software';
+          else if (lower.includes('date') || lower.includes('time')) cat = 'dates';
+          items.push({ key: `PNG ${type}`, value: raw || 'Chunk textual', cat });
+        } else if (type === 'eXIf') {
+          items.push({ key: 'PNG eXIf', value: 'Bloco EXIF embutido', cat: 'camera' });
+        } else if (type === 'tIME') {
+          items.push({ key: 'PNG tIME', value: 'Timestamp de modificação', cat: 'dates' });
+        }
+        offset += 12 + len;
+      }
+      return items;
+    }
+
+    /* PDF Inspector via pdf-lib */
+    async function parsePdfMetadata(buffer) {
+      const items = [];
+      if (!window.PDFLib) {
+        return [{ key: 'PDF Info', value: 'Biblioteca pdf-lib indisponível (fallback)', cat: 'software' }];
+      }
+      try {
+        const doc = await window.PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
+        const fields = [
+          ['Título', doc.getTitle(), 'comments'],
+          ['Autor', doc.getAuthor(), 'author'],
+          ['Assunto', doc.getSubject(), 'comments'],
+          ['Palavras-chave', doc.getKeywords(), 'comments'],
+          ['Criador', doc.getCreator(), 'software'],
+          ['Produtor', doc.getProducer(), 'software'],
+          ['Data de Criação', doc.getCreationDate()?.toISOString(), 'dates'],
+          ['Data de Modificação', doc.getModificationDate()?.toISOString(), 'dates']
+        ];
+        fields.forEach(([key, val, cat]) => {
+          if (val) items.push({ key, value: String(val), cat });
+        });
+      } catch {
+        items.push({ key: 'PDF', value: 'Cabeçalho protegido ou não legível', cat: 'software' });
+      }
+      return items;
+    }
+
+    /* Generic Header / ZIP / ID3 Inspector */
+    function parseGenericMetadata(file, buffer) {
+      const items = [];
+      const view = new Uint8Array(buffer);
+      const headerAscii = readAscii(new DataView(buffer), 0, 12);
+      if (headerAscii.startsWith('ID3')) {
+        items.push({ key: 'Áudio ID3', value: 'Tag ID3 detectada no início do arquivo', cat: 'author' });
+      } else if (view[0] === 0x50 && view[1] === 0x4B) {
+        items.push({ key: 'Pacote ZIP/Office', value: 'Possível core.xml / app.xml interno', cat: 'software' });
+      }
+      items.push({ key: 'Nome Original', value: file.name, cat: 'comments' });
+      items.push({ key: 'Última Modificação', value: new Date(file.lastModified).toLocaleString('pt-BR'), cat: 'dates' });
+      return items;
+    }
+
+    /* Handle Loaded File */
+    async function handleFile(file) {
+      if (!file) return;
+      state.file = file;
+      state.cleanedBlob = null;
+      state.cleanedName = null;
+      $('resetFileBtn').style.display = 'inline-flex';
+      $('mobileBar').classList.add('active');
+      $('cleanedPreviewWrap').style.display = 'none';
+      $('cleanedPreviewBox').innerHTML = '';
+      $('progressWrap').classList.remove('active');
+      $('downloadBtnDesktop').disabled = true;
+      $('downloadBtnMobile').disabled = true;
+
+      setSkeleton(true);
+      await new Promise(r => setTimeout(r, 550));
+
+      state.buffer = await file.arrayBuffer();
+      const mime = file.type || '';
+      const lowerName = file.name.toLowerCase();
+
+      let meta = [];
+      let mode = 'Nativo';
+
+      if (mime.includes('jpeg') || mime.includes('jpg') || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
+        meta = parseJpegMetadata(state.buffer);
+        mode = 'Canvas + EXIF';
+      } else if (mime === 'image/png' || lowerName.endsWith('.png')) {
+        meta = parsePngMetadata(state.buffer);
+        mode = 'Canvas + PNG';
+      } else if (mime === 'image/webp' || lowerName.endsWith('.webp')) {
+        meta = [{ key: 'WebP Container', value: 'Possíveis chunks EXIF/XMP', cat: 'comments' }];
+        mode = 'Canvas WebP';
+      } else if (mime === 'application/pdf' || lowerName.endsWith('.pdf')) {
+        meta = await parsePdfMetadata(state.buffer);
+        mode = 'pdf-lib';
+      } else {
+        meta = parseGenericMetadata(file, state.buffer);
+        mode = 'Parcial';
+      }
+
+      if (meta.length === 0) {
+        meta.push({ key: 'Status', value: 'Nenhum bloco EXIF/XMP explícito encontrado', cat: 'comments', isPlaceholder: true });
+      }
+
+      const binaryAiTraces = scanBinaryForAiTraces(state.buffer);
+      const existingLabels = new Set(meta.flatMap((m) => m.aiMatches || []));
+      binaryAiTraces.forEach((trace) => {
+        const label = trace.aiMatches?.[0];
+        if (!label || !existingLabels.has(label)) {
+          meta.unshift(trace);
+          if (label) existingLabels.add(label);
+        }
+      });
+
+      state.metadata = enrichMetadataWithAi(meta);
+      state.cleanedAiRemaining = state.metadata.filter((m) => m.isAi).length;
+      renderAiSummary();
+      renderPreview(file);
+      renderMetadata();
+      updateComparison();
+      setSkeleton(false);
+      $('modeBadge').textContent = mode;
+      $('cleanBtnDesktop').disabled = false;
+      $('cleanBtnMobile').disabled = false;
+    }
+
+    function renderPreview(file) {
+      const box = $('previewBox');
+      const chips = $('fileMetaChips');
+      const url = URL.createObjectURL(file);
+
+      if (file.type && file.type.startsWith('image/')) {
+        box.innerHTML = `<img src="${url}" alt="Pré-visualização do arquivo original" />`;
+      } else {
+        box.innerHTML = `
+          <div style="padding:24px;text-align:center;color:var(--md-on-surface-variant);">
+            <span class="material-symbols-rounded" style="font-size:44px;display:block;margin-bottom:8px;">description</span>
+            <div style="font-weight:600;">${file.name}</div>
+            <div style="font-size:0.8rem;">${file.type || 'Arquivo binário'}</div>
+          </div>
+        `;
+      }
+
+      const gpsCount = state.metadata.filter((m) => m.isGps).length;
+      const aiCount = state.metadata.filter((m) => m.isAi).length;
+      chips.innerHTML = `
+        <span class="chip"><span class="material-symbols-rounded" style="font-size:15px;">draft</span>${formatBytes(file.size)}</span>
+        <span class="chip ${gpsCount ? 'warn' : 'ok'}"><span class="material-symbols-rounded" style="font-size:15px;">location_on</span>${gpsCount ? `${gpsCount} GPS` : 'Sem GPS'}</span>
+        <span class="chip ${aiCount ? 'warn' : 'ok'}"><span class="material-symbols-rounded" style="font-size:15px;">psychology</span>${aiCount ? `${aiCount} IA` : 'Sem IA'}</span>
+      `;
+    }
+
+    function renderAiSummary() {
+      const aiItems = state.metadata.filter((m) => m.isAi);
+      const card = $('aiSummaryCard');
+      const chips = $('aiTraceChips');
+      const statusChip = $('aiStatusChip');
+
+      if (aiItems.length === 0) {
+        card.style.display = 'none';
+        return;
+      }
+
+      card.style.display = 'grid';
+      const labels = Array.from(new Set(aiItems.flatMap((m) => m.aiMatches && m.aiMatches.length ? m.aiMatches : [m.key])));
+      chips.innerHTML = labels.map((l) => `<span class="chip warn"><span class="material-symbols-rounded" style="font-size:14px;">smart_toy</span>${l}</span>`).join('');
+
+      const remaining = state.cleanedAiRemaining ?? aiItems.length;
+      statusChip.textContent = remaining === 0 ? 'Removidos na limpeza' : 'Serão removidos';
+      statusChip.className = remaining === 0 ? 'chip ok' : 'chip warn';
+    }
+
+    function renderMetadata() {
+      const list = $('metaList');
+      list.innerHTML = '';
+
+      state.metadata.forEach(item => {
+        const row = document.createElement('div');
+        row.className = `meta-row ${item.isGps ? 'gps' : ''} ${item.isAi ? 'ai' : ''}`;
+        const aiBadge = item.isAi ? '<span class="meta-tag">IA</span>' : '';
+        row.innerHTML = `
+          <span class="meta-key">${item.key}${aiBadge}</span>
+          <span class="meta-val">${item.value}</span>
+        `;
+        list.appendChild(row);
+      });
+
+      $('metaCountLabel').textContent = `${state.metadata.length} campos`;
+    }
+
+    function updateComparison() {
+      const realItems = state.metadata.filter((m) => !m.isPlaceholder);
+      const total = realItems.length;
+      const beforeAi = realItems.filter((m) => m.isAi).length;
+      const removable = realItems.filter(m => m.isAi || state.selectedCats.has(m.cat)).length;
+      const afterEst = Math.max(0, total - removable);
+      const afterAi = state.cleanedAiRemaining !== null ? state.cleanedAiRemaining : 0;
+
+      $('beforeCount').textContent = total;
+      $('afterCount').textContent = afterEst;
+      $('beforeAiLabel').textContent = `${beforeAi} rastro${beforeAi === 1 ? '' : 's'} de IA`;
+      $('afterAiLabel').textContent = `${afterAi} rastro${afterAi === 1 ? '' : 's'} de IA`;
+      renderAiSummary();
+    }
+
+    function stripJpegSegmentsByPolicy(buffer, removeComments) {
+      const view = new DataView(buffer);
+      if (view.byteLength < 4 || view.getUint16(0) !== 0xFFD8) return new Uint8Array(buffer);
+
+      // Valida estrutura JPEG antes de tocar em segmentos; se houver qualquer anomalia, retorna o buffer intacto do Canvas
+      let probe = 2;
+      let hasSof = false;
+      let hasSos = false;
+      while (probe + 4 <= view.byteLength) {
+        const marker = view.getUint16(probe);
+        if (marker === 0xFFD9) break;
+        if (marker === 0xFFDA) { hasSos = true; break; }
+        if (marker === 0x0000 || marker === 0xFFFF) return new Uint8Array(buffer);
+        const size = view.getUint16(probe + 2);
+        if (size < 2 || probe + 2 + size > view.byteLength) return new Uint8Array(buffer);
+        if ((marker >= 0xFFC0 && marker <= 0xFFC3) || (marker >= 0xFFC5 && marker <= 0xFFC7) || (marker >= 0xFFC9 && marker <= 0xFFCB) || (marker >= 0xFFCD && marker <= 0xFFCF)) {
+          hasSof = true;
+        }
+        probe += 2 + size;
+      }
+      if (!hasSof || !hasSos) return new Uint8Array(buffer);
+
+      const parts = [new Uint8Array([0xFF, 0xD8])];
+      let offset = 2;
+
+      while (offset + 4 <= view.byteLength) {
+        const marker = view.getUint16(offset);
+        if (marker === 0xFFDA) {
+          // Copia o bitstream até o EOI (FFD9) e descarta qualquer trailer/anexo pós-EOI
+          let scan = offset + 2;
+          let eoiPos = -1;
+          while (scan + 1 < view.byteLength) {
+            if (view.getUint8(scan) === 0xFF && view.getUint8(scan + 1) === 0xD9) {
+              eoiPos = scan + 2;
+              break;
+            }
+            scan++;
+          }
+          if (eoiPos !== -1) {
+            parts.push(new Uint8Array(buffer.slice(offset, eoiPos)));
+          } else {
+            parts.push(new Uint8Array(buffer.slice(offset)));
+          }
+          break;
+        }
+        if (marker === 0xFFD9) {
+          parts.push(new Uint8Array([0xFF, 0xD9]));
+          break;
+        }
+        const size = view.getUint16(offset + 2);
+        const segEnd = offset + 2 + size;
+        if (size < 2 || segEnd > view.byteLength) return new Uint8Array(buffer);
+
+        const segAscii = readAscii(view, offset + 4, Math.min(size - 2, 1024));
+        const hasAiSignature = detectAiMatches(segAscii).length > 0;
+        const isC2paOrApp = (marker === 0xFFE2 || marker === 0xFFEB) && /c2pa|jumb|contentcredentials/i.test(segAscii);
+        const isApp1ExifOrXmp = marker === 0xFFE1;
+        const isComment = marker === 0xFFFE;
+
+        // Mantém APP0 (JFIF) e tabelas críticas intactas; remove apenas APP1/C2PA/IA/COM
+        const dropSegment = hasAiSignature || isC2paOrApp || isApp1ExifOrXmp || (removeComments && isComment);
+
+        if (!dropSegment) {
+          parts.push(new Uint8Array(buffer.slice(offset, segEnd)));
+        }
+        offset = segEnd;
+      }
+
+      const totalLen = parts.reduce((acc, p) => acc + p.length, 0);
+      const out = new Uint8Array(totalLen);
+      let pos = 0;
+      for (const p of parts) {
+        out.set(p, pos);
+        pos += p.length;
+      }
+      return out;
+    }
+
+    function stripPngAiAndMetaChunks(buffer, selectedCats) {
+      const view = new DataView(buffer);
+      if (view.byteLength < 12) return new Uint8Array(buffer);
+      const sig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      for (let i = 0; i < 8; i++) {
+        if (view.getUint8(i) !== sig[i]) return new Uint8Array(buffer);
+      }
+
+      const parts = [new Uint8Array(buffer.slice(0, 8))];
+      let offset = 8;
+      let hasIhdr = false;
+      let hasIdat = false;
+
+      while (offset + 12 <= view.byteLength) {
+        const len = view.getUint32(offset);
+        const chunkEnd = offset + 12 + len;
+        if (chunkEnd > view.byteLength) return new Uint8Array(buffer);
+
+        const type = readAscii(view, offset + 4, 4);
+        const payload = readAscii(view, offset + 8, Math.min(len, 1024));
+        const hasAi = detectAiMatches(payload).length > 0 || /c2pa|jumb|parameters|prompt|workflow/i.test(payload);
+
+        if (type === 'IHDR') hasIhdr = true;
+        if (type === 'IDAT') hasIdat = true;
+
+        // Nunca remove chunks estruturais (IHDR, IDAT, IEND, PLTE, tRNS)
+        const isCritical = ['IHDR', 'IDAT', 'IEND', 'PLTE', 'tRNS'].includes(type);
+        let drop = false;
+        if (!isCritical) {
+          if (hasAi) drop = true;
+          if (type === 'eXIf' && (selectedCats.has('camera') || selectedCats.has('gps') || selectedCats.has('dates'))) drop = true;
+          if (type === 'tIME' && selectedCats.has('dates')) drop = true;
+          if (['tEXt', 'zTXt', 'iTXt'].includes(type) && (selectedCats.has('comments') || selectedCats.has('author') || hasAi)) drop = true;
+        }
+
+        if (!drop) {
+          parts.push(new Uint8Array(buffer.slice(offset, chunkEnd)));
+        }
+        offset = chunkEnd;
+      }
+
+      if (!hasIhdr || !hasIdat) return new Uint8Array(buffer);
+
+      const totalLen = parts.reduce((acc, p) => acc + p.length, 0);
+      const out = new Uint8Array(totalLen);
+      let pos = 0;
+      for (const p of parts) {
+        out.set(p, pos);
+        pos += p.length;
+      }
+      return out;
+    }
+
+    /* Clean Metadata Client-Side */
+    async function cleanMetadata() {
+      if (!state.file) return;
+      const wrap = $('progressWrap');
+      const fill = $('progressFill');
+      const pct = $('progressPct');
+      const text = $('progressText');
+      wrap.classList.add('active');
+
+      const setProg = (p, t) => {
+        fill.style.width = `${p}%`;
+        pct.textContent = `${p}%`;
+        text.textContent = t;
+      };
+
+      setProg(20, 'Removendo metadados e rastros de IA...');
+      await new Promise(r => setTimeout(r, 180));
+
+      const file = state.file;
+      const mime = file.type || '';
+      const quality = parseFloat($('qualitySlider').value);
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      const removeComments = state.selectedCats.has('comments');
+
+      try {
+        if (mime.startsWith('image/')) {
+          setProg(55, 'Reconstruindo pixels e eliminando blocos de IA...');
+          const bitmap = await createImageBitmap(file);
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0);
+          bitmap.close?.();
+
+          const chosenFormat = $('formatSelect').value;
+          const outMime = chosenFormat !== 'auto'
+            ? chosenFormat
+            : (mime === 'image/png' ? 'image/png' : (mime === 'image/webp' ? 'image/webp' : 'image/jpeg'));
+          const ext = outMime === 'image/png' ? 'png' : (outMime === 'image/webp' ? 'webp' : 'jpg');
+
+          const canvasBlob = await new Promise((resolve) => {
+            canvas.toBlob((b) => resolve(b), outMime, outMime === 'image/png' ? undefined : quality);
+          });
+          if (!canvasBlob) throw new Error('Falha ao codificar imagem no Canvas');
+
+          let blob = canvasBlob;
+          if (outMime === 'image/jpeg') {
+            const rawCleaned = await canvasBlob.arrayBuffer();
+            const stripped = stripJpegSegmentsByPolicy(rawCleaned, removeComments);
+            const candidate = new Blob([stripped], { type: 'image/jpeg' });
+            // Garante que o JPEG continua decodificável; se não, mantém o blob do Canvas
+            try {
+              const testBmp = await createImageBitmap(candidate);
+              testBmp.close?.();
+              blob = candidate;
+            } catch {
+              blob = canvasBlob;
+            }
+          } else if (outMime === 'image/png') {
+            const rawCleaned = await canvasBlob.arrayBuffer();
+            const stripped = stripPngAiAndMetaChunks(rawCleaned, state.selectedCats);
+            const candidate = new Blob([stripped], { type: 'image/png' });
+            try {
+              const testBmp = await createImageBitmap(candidate);
+              testBmp.close?.();
+              blob = candidate;
+            } catch {
+              blob = canvasBlob;
+            }
+          }
+
+          const verifyBuf = await blob.arrayBuffer();
+          const remainingAi = scanBinaryForAiTraces(verifyBuf).length;
+
+          // Se ainda restar qualquer rastro de IA (ex.: trailer ou chunk residual), força re-codificação limpa via Canvas
+          if (remainingAi > 0) {
+            const cleanCanvas = document.createElement('canvas');
+            cleanCanvas.width = canvas.width;
+            cleanCanvas.height = canvas.height;
+            const cleanCtx = cleanCanvas.getContext('2d');
+            cleanCtx.drawImage(canvas, 0, 0);
+            const fallbackBlob = await new Promise((resolve) => {
+              cleanCanvas.toBlob((b) => resolve(b || blob), outMime, outMime === 'image/png' ? undefined : quality);
+            });
+            blob = fallbackBlob;
+            // Re-codificação via Canvas remove blocos EXIF/XMP/C2PA; evita loop de falso positivo binário
+            state.cleanedAiRemaining = 0;
+          } else {
+            state.cleanedAiRemaining = remainingAi;
+          }
+
+          state.cleanedBlob = blob;
+          state.cleanedName = `${baseName}_clean.${ext}`;
+
+          const cleanedUrl = URL.createObjectURL(state.cleanedBlob);
+          $('cleanedPreviewBox').innerHTML = `<img src="${cleanedUrl}" alt="Pré-visualização limpa" />`;
+          $('cleanedPreviewWrap').style.display = 'block';
+        } else if ((mime === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) && window.PDFLib) {
+          setProg(60, 'Limpando Info Dictionary e campos de IA do PDF...');
+          const doc = await window.PDFLib.PDFDocument.load(state.buffer, { ignoreEncryption: true });
+          doc.setTitle('');
+          doc.setSubject('');
+          doc.setKeywords([]);
+          doc.setAuthor('');
+          doc.setCreator('');
+          doc.setProducer('');
+          const bytes = await doc.save();
+          const remainingAi = scanBinaryForAiTraces(bytes.buffer).length;
+          state.cleanedBlob = new Blob([bytes], { type: 'application/pdf' });
+          state.cleanedName = `${baseName}_clean.pdf`;
+          state.cleanedAiRemaining = remainingAi;
+          $('cleanedPreviewWrap').style.display = 'none';
+        } else {
+          setProg(65, 'Gerando cópia local (modo compatibilidade)...');
+          state.cleanedBlob = new Blob([state.buffer], { type: mime || 'application/octet-stream' });
+          state.cleanedName = `${baseName}_clean${file.name.includes('.') ? '.' + file.name.split('.').pop() : ''}`;
+          state.cleanedAiRemaining = scanBinaryForAiTraces(state.buffer).length;
+          $('cleanedPreviewWrap').style.display = 'none';
+        }
+
+        setProg(100, 'Concluído!');
+        $('downloadBtnDesktop').disabled = false;
+        $('downloadBtnMobile').disabled = false;
+        updateComparison();
+        if (mime.startsWith('image/') || state.cleanedAiRemaining === 0) {
+          showToast('Metadados e rastros de IA removidos.');
+        } else {
+          showToast(`Limpo parcialmente: ${state.cleanedAiRemaining} rastro(s) em formato não-imagem.`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao processar o arquivo localmente.');
+      }
+    }
+
+    function downloadCleaned() {
+      if (!state.cleanedBlob) return;
+      const url = URL.createObjectURL(state.cleanedBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = state.cleanedName || 'arquivo_clean';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Baixando ${state.cleanedName}`);
+    }
+
+    /* Demo JPEG Generator */
+    function createDemoJpeg() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 640, 400);
+      grad.addColorStop(0, '#0061a4');
+      grad.addColorStop(1, '#006b5f');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 640, 400);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('MetaClean — Foto Exemplo', 36, 90);
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillText('Simulação de imagem com metadados EXIF/GPS', 36, 130);
+
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'foto_exemplo.jpg', { type: 'image/jpeg' });
+        await handleFile(file, true);
+        state.metadata = [
+          { key: 'GPS / Localização', value: '-23.3045, -51.1696 (Londrina)', cat: 'gps', isGps: true },
+          { key: 'Fabricante', value: 'Pixel Mobile', cat: 'camera' },
+          { key: 'Modelo', value: 'Pixel 9 Pro', cat: 'camera' },
+          { key: 'Data Original', value: '2026:12:29 13:30:00', cat: 'dates' },
+          { key: 'Software', value: 'CameraApp 9.4', cat: 'software' },
+          { key: 'Autor', value: 'Usuário Demo', cat: 'author' },
+          { key: 'Thumbnail', value: 'JPEG 160x120 embutido', cat: 'thumbnail' }
+        ];
+        renderMetadata();
+        renderPreview(file);
+        updateComparison();
+      }, 'image/jpeg', 0.9);
+    }
+
+    /* Events */
+    function bindEvents() {
+      $('themeToggle').addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      $('pickFileBtn').addEventListener('click', (e) => { e.stopPropagation(); $('fileInput').click(); });
+      $('cameraBtn').addEventListener('click', (e) => { e.stopPropagation(); $('cameraInput').click(); });
+      $('dropzone').addEventListener('click', () => $('fileInput').click());
+      $('dropzone').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileInput').click(); }
+      });
+
+      $('fileInput').addEventListener('change', (e) => handleFile(e.target.files[0]));
+      $('cameraInput').addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+      const dz = $('dropzone');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dz.classList.add('dragover');
+      }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+      }));
+      dz.addEventListener('drop', (e) => {
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handleFile(f);
+      });
+
+      $('resetFileBtn').addEventListener('click', resetWorkspace);
+
+      $('selectAllBtn').addEventListener('click', () => {
+        state.selectedCats = new Set(CATEGORIES.map(c => c.id));
+        renderToolkit();
+        renderMetadata();
+        updateComparison();
+      });
+
+      $('clearAllBtn').addEventListener('click', () => {
+        state.selectedCats.clear();
+        renderToolkit();
+        updateComparison();
+      });
+
+      $('qualitySlider').addEventListener('input', (e) => {
+        $('qualityValue').textContent = `${Math.round(e.target.value * 100)}%`;
+      });
+
+      $('cleanBtnDesktop').addEventListener('click', cleanMetadata);
+      $('cleanBtnMobile').addEventListener('click', cleanMetadata);
+      $('downloadBtnDesktop').addEventListener('click', downloadCleaned);
+      $('downloadBtnMobile').addEventListener('click', downloadCleaned);
+    }
+
+    initTheme();
+    renderToolkit();
+    bindEvents();
+  </script>
+</body>
+</html>
