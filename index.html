@@ -1,97 +1,107 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
-
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Removedor de Metadados</title>
+  <title>MetaClean // Removedor de Metadados</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     /* ==========================================================================
-       Material Design 3 Tokens & Surface Hierarchy
+       Website-GameOver Inspired Tactical Esports Theme
        ========================================================================== */
-    :root {
-      --md-primary: #0061a4;
-      --md-on-primary: #ffffff;
-      --md-primary-container: #d1e4ff;
-      --md-on-primary-container: #001d36;
+    :root,
+    [data-theme="dark"] {
+      --md-primary: #a3ff12;
+      --md-primary-hover: #b7ff45;
+      --md-primary-deep: #88df00;
+      --md-on-primary: #151720;
+      --md-primary-container: rgba(163, 255, 18, 0.14);
+      --md-on-primary-container: #ccff3a;
 
-      --md-secondary: #535f70;
-      --md-secondary-container: #d7e3f7;
-      --md-on-secondary-container: #101c2b;
+      --md-secondary: #5e627e;
+      --md-secondary-container: #2b2e3d;
+      --md-on-secondary-container: #ced0da;
 
-      --md-tertiary: #006b5f;
-      --md-tertiary-container: #7cf8e4;
-      --md-on-tertiary-container: #00201c;
+      --md-tertiary: #88df00;
+      --md-tertiary-container: rgba(136, 223, 0, 0.16);
+      --md-on-tertiary-container: #a3ff12;
 
-      --md-error: #ba1a1a;
-      --md-error-container: #ffdad6;
-      --md-on-error-container: #410002;
+      --md-error: #ff1c5c;
+      --md-error-container: rgba(255, 28, 92, 0.16);
+      --md-on-error-container: #ff6b93;
 
-      --md-bg: #f8f9fc;
-      --md-surface: #f8f9fc;
-      --md-surface-container-lowest: #ffffff;
-      --md-surface-container-low: #f2f4f8;
-      --md-surface-container: #eceef3;
-      --md-surface-container-high: #e6e8ee;
-      --md-surface-container-highest: #e0e3e9;
+      --md-cyber-cyan: #00f0ff;
+      --md-cyber-magenta: #ff00ff;
+      --md-warning: #ffcc00;
 
-      --md-on-surface: #191c20;
-      --md-on-surface-variant: #42474e;
-      --md-outline: #73777f;
-      --md-outline-variant: #c3c7cf;
+      --md-bg: #151720;
+      --md-surface: #151720;
+      --md-surface-container-lowest: #0e1017;
+      --md-surface-container-low: #1b1d28;
+      --md-surface-container: #222430;
+      --md-surface-container-high: #2b2e3d;
+      --md-surface-container-highest: #373a4e;
 
-      --md-shadow: 0 1px 3px rgba(0, 29, 54, 0.08), 0 4px 12px rgba(0, 29, 54, 0.04);
-      --md-radius-sm: 12px;
-      --md-radius-md: 16px;
-      --md-radius-lg: 24px;
-      --md-radius-full: 9999px;
+      --md-on-surface: #ffffff;
+      --md-on-surface-variant: #9fa3b8;
+      --md-outline: #5e627e;
+      --md-outline-variant: rgba(94, 98, 126, 0.42);
+
+      --md-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(163, 255, 18, 0.06);
+      --md-glow: 0 0 28px 2px rgba(163, 255, 18, 0.2);
+      --md-radius-sm: 4px;
+      --md-radius-md: 6px;
+      --md-radius-lg: 8px;
+      --md-radius-full: 4px;
 
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-sans: 'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --dot-color: rgba(255, 255, 255, 0.045);
     }
 
-    [data-theme="dark"] {
-      --md-primary: #9ecaff;
-      --md-on-primary: #003258;
-      --md-primary-container: #00497d;
-      --md-on-primary-container: #d1e4ff;
+    [data-theme="light"] {
+      --md-primary: #4e8c00;
+      --md-primary-hover: #5ea800;
+      --md-primary-deep: #3f7300;
+      --md-on-primary: #ffffff;
+      --md-primary-container: rgba(78, 140, 0, 0.14);
+      --md-on-primary-container: #284b00;
 
-      --md-secondary: #bbc7db;
-      --md-secondary-container: #3b4858;
-      --md-on-secondary-container: #d7e3f7;
+      --md-secondary: #5e627e;
+      --md-secondary-container: #dfe2ec;
+      --md-on-secondary-container: #222430;
 
-      --md-tertiary: #5ddbc8;
-      --md-tertiary-container: #005047;
-      --md-on-tertiary-container: #7cf8e4;
+      --md-tertiary: #3f7300;
+      --md-tertiary-container: rgba(78, 140, 0, 0.15);
+      --md-on-tertiary-container: #244200;
 
-      --md-error: #ffb4ab;
-      --md-error-container: #93000a;
-      --md-on-error-container: #ffdad6;
+      --md-error: #d90442;
+      --md-error-container: rgba(217, 4, 66, 0.12);
+      --md-on-error-container: #8f0029;
 
-      --md-bg: #111318;
-      --md-surface: #111318;
-      --md-surface-container-lowest: #0c0e13;
-      --md-surface-container-low: #191c22;
-      --md-surface-container: #1d2026;
-      --md-surface-container-high: #282a31;
-      --md-surface-container-highest: #33353c;
+      --md-bg: #eaedf4;
+      --md-surface: #eaedf4;
+      --md-surface-container-lowest: #ffffff;
+      --md-surface-container-low: #f5f7fb;
+      --md-surface-container: #e3e6ef;
+      --md-surface-container-high: #d7dbe7;
+      --md-surface-container-highest: #c9cedd;
 
-      --md-on-surface: #e2e2e9;
-      --md-on-surface-variant: #c3c7cf;
-      --md-outline: #8d9199;
-      --md-outline-variant: #42474e;
+      --md-on-surface: #151720;
+      --md-on-surface-variant: #4a4e66;
+      --md-outline: #737794;
+      --md-outline-variant: rgba(94, 98, 126, 0.28);
 
-      --md-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --md-shadow: 0 6px 24px rgba(21, 23, 32, 0.08);
+      --md-glow: 0 0 22px 2px rgba(78, 140, 0, 0.18);
+      --dot-color: rgba(21, 23, 32, 0.06);
     }
 
     * {
@@ -103,76 +113,413 @@
     body {
       margin: 0;
       padding: 0;
-      background: var(--md-bg);
+      background-color: var(--md-bg);
       color: var(--md-on-surface);
       font-family: var(--font-sans);
-      line-height: 1.5;
+      font-size: 16px;
+      line-height: 1.45;
       transition: background-color 0.25s ease, color 0.25s ease;
       overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Dotted 3x3 tactical matrix + ambient cyber glow (from Website-GameOver) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(163, 255, 18, 0.07), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(255, 28, 92, 0.06), transparent 42%),
+        radial-gradient(var(--dot-color) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 6px 6px;
     }
 
     .material-symbols-rounded {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
       vertical-align: middle;
       user-select: none;
     }
 
-    /* Top App Bar */
+    /* ==========================================================================
+       Preloader & Pong Loader (Website-GameOver signature)
+       ========================================================================== */
+    .preloader-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background-color: #151720;
+      z-index: 999999;
+      transform: translateY(-100%);
+      transition: transform 0.65s cubic-bezier(0.86, 0, 0.07, 1);
+      pointer-events: none;
+    }
+
+    body.preloader-is--active .preloader-overlay {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .preloader-inner {
+      position: relative;
+      width: 140px;
+      height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    .pong-loader {
+      position: relative;
+      height: 20px;
+      width: 3px;
+      background-color: transparent;
+      animation: pongPaddles 0.75s ease-out infinite;
+    }
+
+    .pong-loader::before {
+      content: "";
+      position: absolute;
+      top: 7.5px;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: 6px;
+      height: 6px;
+      background-color: #a3ff12;
+      border-radius: 50%;
+      animation: pongBall 0.6s ease-out infinite;
+    }
+
+    .preloader-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: #a3ff12;
+      text-transform: uppercase;
+    }
+
+    @keyframes pongPaddles {
+      0% { box-shadow: -14px -5px 0 #fff, 14px 5px 0 #fff; }
+      50% { box-shadow: -14px 8px 0 #fff, 14px -5px 0 #fff; }
+      100% { box-shadow: -14px -5px 0 #fff, 14px 5px 0 #fff; }
+    }
+
+    @keyframes pongBall {
+      0% { transform: translateX(-11px) scaleY(1.2); }
+      25% { transform: scaleX(1.2); }
+      50% { transform: translateX(8px) scaleY(1.2); }
+      75% { transform: scaleX(1.2); }
+      100% { transform: translateX(-11px); }
+    }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translate3d(0, 24px, 0); }
+      100% { opacity: 1; transform: translateZ(0); }
+    }
+
+    /* ==========================================================================
+       Diagonal Corner Geometric Brackets (.landing-detail)
+       ========================================================================== */
+    .landing-detail,
+    .landing-detail-cover {
+      display: none;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @media (min-width: 992px) {
+      .landing-detail,
+      .landing-detail-cover {
+        position: fixed;
+        top: 50%;
+        display: block;
+        width: 398px;
+        height: 398px;
+        transform-origin: top;
+        transform: scale(0.7) translateY(-50%);
+        opacity: 0.16;
+      }
+    }
+
+    @media (min-width: 1360px) {
+      .landing-detail,
+      .landing-detail-cover {
+        transform: scale(0.9) translateY(-50%);
+        opacity: 0.22;
+      }
+    }
+
+    .landing-detail span,
+    .landing-detail-cover span {
+      position: absolute;
+      top: 50%;
+      border-style: solid;
+      transform: rotate(45deg);
+    }
+
+    .landing-detail span:first-child,
+    .landing-detail-cover span:first-child {
+      width: 100px;
+      height: 100px;
+      margin-top: -50px;
+      border-width: 28px;
+    }
+
+    .landing-detail span:nth-child(2),
+    .landing-detail-cover span:nth-child(2) {
+      width: 200px;
+      height: 200px;
+      margin-top: -100px;
+      border-width: 22px;
+    }
+
+    .landing-detail span:last-child,
+    .landing-detail-cover span:last-child {
+      width: 282px;
+      height: 282px;
+      margin-top: -141px;
+      border-width: 16px;
+    }
+
+    .landing-detail--left,
+    .landing-detail-cover--left {
+      left: -215px;
+    }
+
+    .landing-detail--left span,
+    .landing-detail-cover--left span {
+      left: 50%;
+    }
+
+    body.preloader-is--active .landing-detail--left span,
+    body.preloader-is--active .landing-detail-cover--left span {
+      left: -120%;
+    }
+
+    .landing-detail--left span:first-child,
+    .landing-detail-cover--left span:first-child {
+      margin-left: -50px;
+      transition: left 0.7s cubic-bezier(0.86, 0, 0.07, 1) 0.15s;
+    }
+
+    .landing-detail--left span:nth-child(2),
+    .landing-detail-cover--left span:nth-child(2) {
+      margin-left: -100px;
+      transition: left 0.7s cubic-bezier(0.86, 0, 0.07, 1) 0.3s;
+    }
+
+    .landing-detail--left span:last-child,
+    .landing-detail-cover--left span:last-child {
+      margin-left: -141px;
+      transition: left 0.7s cubic-bezier(0.86, 0, 0.07, 1) 0.45s;
+    }
+
+    .landing-detail--right,
+    .landing-detail-cover--right {
+      right: -215px;
+    }
+
+    .landing-detail--right span,
+    .landing-detail-cover--right span {
+      right: 50%;
+    }
+
+    body.preloader-is--active .landing-detail--right span,
+    body.preloader-is--active .landing-detail-cover--right span {
+      right: -120%;
+    }
+
+    .landing-detail--right span:first-child,
+    .landing-detail-cover--right span:first-child {
+      margin-right: -50px;
+      transition: right 0.7s cubic-bezier(0.86, 0, 0.07, 1) 0.15s;
+    }
+
+    .landing-detail--right span:nth-child(2),
+    .landing-detail-cover--right span:nth-child(2) {
+      margin-right: -100px;
+      transition: right 0.7s cubic-bezier(0.86, 0, 0.07, 1) 0.3s;
+    }
+
+    .landing-detail--right span:last-child,
+    .landing-detail-cover--right span:last-child {
+      margin-right: -141px;
+      transition: right 0.7s cubic-bezier(0.86, 0, 0.07, 1) 0.45s;
+    }
+
+    .landing-detail span {
+      border-color: #68ff01;
+    }
+
+    .landing-detail-cover {
+      -webkit-clip-path: polygon(0 0, 100% 0, 100% 46%, 0 46%);
+      clip-path: polygon(0 0, 100% 0, 100% 46%, 0 46%);
+    }
+
+    .landing-detail-cover span {
+      border-color: #ccff3a;
+    }
+
+    /* ==========================================================================
+       Top App Bar & Glitch Brand
+       ========================================================================== */
     .top-bar {
       position: sticky;
       top: 0;
       z-index: 30;
       padding-top: var(--safe-top);
-      background: color-mix(in srgb, var(--md-surface) 88%, transparent);
+      background: color-mix(in srgb, var(--md-bg) 88%, transparent);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--md-outline-variant);
     }
 
     .top-bar-inner {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
-      height: 64px;
-      padding: 0 16px;
+      height: 66px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 12px;
     }
 
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--md-on-surface);
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      box-shadow: var(--md-glow);
+      font-weight: 700;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-title {
+      position: relative;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .brand-title::before,
+    .brand-title::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .brand-title::before {
+      color: var(--md-cyber-magenta);
+      z-index: -1;
+    }
+
+    .brand-title::after {
+      color: var(--md-cyber-cyan);
+      z-index: -2;
+    }
+
+    .brand-lockup:hover .brand-title::before {
+      opacity: 0.85;
+      animation: glitchJitter 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+    }
+
+    .brand-lockup:hover .brand-title::after {
+      opacity: 0.85;
+      animation: glitchJitter 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) reverse both infinite;
+    }
+
+    @keyframes glitchJitter {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--md-primary);
+      text-transform: uppercase;
+    }
+
+    .top-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .icon-btn {
-      min-width: 44px;
-      min-height: 44px;
-      border-radius: var(--md-radius-full);
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: var(--md-radius-sm);
       border: 1px solid var(--md-outline-variant);
-      background: var(--md-surface-container-low);
+      background: var(--md-surface-container);
       color: var(--md-on-surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.1s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--md-primary);
+      background: var(--md-surface-container-high);
+      color: var(--md-primary);
     }
 
     .icon-btn:active {
       transform: scale(0.95);
     }
 
-    .icon-btn:hover {
-      background: var(--md-surface-container-high);
-    }
-
-    /* Main Container */
+    /* ==========================================================================
+       Main Container & Tactical Cards
+       ========================================================================== */
     .container {
-      max-width: 1160px;
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 20px 16px 120px;
+      padding: 22px 16px 120px;
       display: grid;
       gap: 20px;
     }
 
     @media (min-width: 900px) {
       .container {
-        padding: 28px 24px 64px;
+        padding: 30px 24px 68px;
       }
 
       .workspace-grid {
@@ -183,13 +530,26 @@
       }
     }
 
-    /* Cards */
     .card {
-      background: var(--md-surface-container-low);
+      position: relative;
+      background: color-mix(in srgb, var(--md-surface-container) 92%, transparent);
       border: 1px solid var(--md-outline-variant);
       border-radius: var(--md-radius-lg);
-      padding: 20px;
+      padding: 22px;
       box-shadow: var(--md-shadow);
+      backdrop-filter: blur(8px);
+      animation: fadeInUp 0.55s ease both;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 16px;
+      width: 52px;
+      height: 2px;
+      background: var(--md-primary);
+      box-shadow: 0 0 10px var(--md-primary);
     }
 
     .card-header {
@@ -198,71 +558,136 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-outline-variant);
     }
 
     .card-title {
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       display: flex;
       align-items: center;
       gap: 8px;
       margin: 0;
     }
 
-    /* Upload Dropzone */
+    .card-title .material-symbols-rounded {
+      color: var(--md-primary);
+    }
+
+    /* ==========================================================================
+       Upload Dropzone
+       ========================================================================== */
     .dropzone {
-      border: 2px dashed var(--md-outline);
-      border-radius: var(--md-radius-lg);
-      padding: 28px 20px;
+      position: relative;
+      border: 1.5px dashed var(--md-outline);
+      border-radius: var(--md-radius-md);
+      padding: 32px 20px;
       text-align: center;
       background: var(--md-surface-container-lowest);
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
       cursor: pointer;
     }
 
+    .dropzone:hover,
     .dropzone.dragover {
       border-color: var(--md-primary);
-      background: color-mix(in srgb, var(--md-primary-container) 45%, transparent);
+      background: color-mix(in srgb, var(--md-primary-container) 45%, var(--md-surface-container-lowest));
+      box-shadow: inset 0 0 24px rgba(163, 255, 18, 0.08);
     }
 
     .dropzone-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 18px;
-      margin: 0 auto 12px;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
       background: var(--md-primary-container);
-      color: var(--md-on-primary-container);
+      color: var(--md-primary);
+      border: 1px solid rgba(163, 255, 18, 0.35);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
       display: grid;
       place-items: center;
+    }
+
+    .dropzone-heading {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .dropzone-sub {
+      color: var(--md-on-surface-variant);
+      font-size: 0.88rem;
+      margin-top: 4px;
     }
 
     .upload-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      margin-top: 16px;
+      gap: 12px;
+      margin-top: 18px;
     }
 
-    /* Buttons */
+    /* ==========================================================================
+       Buttons with Website-GameOver Curtain-Slide Hover (.btn--landing)
+       ========================================================================== */
     .btn {
+      position: relative;
+      overflow: hidden;
       min-height: 44px;
-      padding: 0 18px;
-      border-radius: var(--md-radius-full);
-      border: none;
+      padding: 0 20px;
+      border-radius: var(--md-radius-sm);
+      border: 1px solid transparent;
       font-family: var(--font-sans);
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+      transition: transform 0.12s ease, box-shadow 0.25s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn::before,
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateY(105%);
+      pointer-events: none;
+    }
+
+    .btn::before {
+      transition: transform 0.4s ease 0.12s;
+    }
+
+    .btn::after {
+      transition: transform 0.55s ease;
+    }
+
+    .btn:hover:not(:disabled)::after {
+      transform: translateY(0);
+      transition: transform 0.35s ease 0.12s;
+    }
+
+    .btn:hover:not(:disabled)::before {
+      transform: translateY(0);
+      transition: transform 0.5s ease;
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
@@ -273,16 +698,36 @@
     .btn-primary {
       background: var(--md-primary);
       color: var(--md-on-primary);
+      box-shadow: var(--md-glow);
+    }
+
+    .btn-primary::before { background: #90eb00; }
+    .btn-primary::after { background: #b7ff45; }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 0 32px 4px rgba(163, 255, 18, 0.32);
     }
 
     .btn-tonal {
       background: var(--md-secondary-container);
-      color: var(--md-on-secondary-container);
+      color: var(--md-on-surface);
+      border-color: var(--md-outline-variant);
     }
+
+    .btn-tonal::before { background: #3b3f54; }
+    .btn-tonal::after { background: #484b61; }
 
     .btn-tertiary {
       background: var(--md-tertiary-container);
       color: var(--md-on-tertiary-container);
+      border-color: rgba(136, 223, 0, 0.45);
+    }
+
+    .btn-tertiary::before { background: rgba(136, 223, 0, 0.25); }
+    .btn-tertiary::after { background: var(--md-primary); }
+
+    .btn-tertiary:hover:not(:disabled) {
+      color: var(--md-on-primary);
     }
 
     .btn-outline {
@@ -291,18 +736,28 @@
       border: 1px solid var(--md-outline-variant);
     }
 
+    .btn-outline::before { background: rgba(163, 255, 18, 0.08); }
+    .btn-outline::after { background: rgba(163, 255, 18, 0.14); }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--md-primary);
+      color: var(--md-primary);
+    }
+
     .btn-sm {
       min-height: 36px;
       padding: 0 12px;
       font-size: 0.8rem;
     }
 
-    /* Skeleton Bones & Shimmer */
+    /* ==========================================================================
+       Skeleton Bones & Shimmer
+       ========================================================================== */
     .skeleton-bone {
       position: relative;
       overflow: hidden;
       background: var(--md-surface-container-high);
-      border-radius: 10px;
+      border-radius: var(--md-radius-sm);
     }
 
     .skeleton-bone::after {
@@ -312,15 +767,13 @@
       transform: translateX(-100%);
       background: linear-gradient(90deg,
           transparent,
-          color-mix(in srgb, var(--md-surface-container-lowest) 65%, transparent),
+          rgba(163, 255, 18, 0.14),
           transparent);
-      animation: shimmer 1.4s infinite;
+      animation: shimmer 1.25s infinite;
     }
 
     @keyframes shimmer {
-      100% {
-        transform: translateX(100%);
-      }
+      100% { transform: translateX(100%); }
     }
 
     .skeleton-stack {
@@ -328,11 +781,13 @@
       gap: 12px;
     }
 
-    /* Preview Media */
+    /* ==========================================================================
+       Preview Media & Chips
+       ========================================================================== */
     .preview-box {
       border-radius: var(--md-radius-md);
       overflow: hidden;
-      background: var(--md-surface-container-highest);
+      background: var(--md-surface-container-lowest);
       border: 1px solid var(--md-outline-variant);
       display: flex;
       align-items: center;
@@ -362,31 +817,50 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      border-radius: var(--md-radius-full);
+      padding: 5px 11px;
+      border-radius: var(--md-radius-sm);
       background: var(--md-surface-container-high);
+      border: 1px solid var(--md-outline-variant);
       color: var(--md-on-surface-variant);
-      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
       font-weight: 500;
     }
 
     .chip.warn {
       background: var(--md-error-container);
+      border-color: rgba(255, 28, 92, 0.45);
       color: var(--md-on-error-container);
     }
 
     .chip.ok {
       background: var(--md-tertiary-container);
+      border-color: rgba(163, 255, 18, 0.45);
       color: var(--md-on-tertiary-container);
     }
 
-    /* Metadata Table / List */
+    /* ==========================================================================
+       Metadata Table / List
+       ========================================================================== */
     .meta-list {
       display: grid;
       gap: 8px;
       max-height: 360px;
       overflow-y: auto;
       padding-right: 4px;
+    }
+
+    .meta-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .meta-list::-webkit-scrollbar-track {
+      background: var(--md-surface-container-lowest);
+    }
+
+    .meta-list::-webkit-scrollbar-thumb {
+      background: var(--md-outline);
+      border-radius: 3px;
     }
 
     .meta-row {
@@ -398,7 +872,7 @@
       border-radius: var(--md-radius-sm);
       background: var(--md-surface-container-lowest);
       border: 1px solid var(--md-outline-variant);
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
 
     .meta-key {
@@ -409,23 +883,23 @@
 
     .meta-val {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-align: right;
       word-break: break-word;
     }
 
     .meta-row.gps {
       border-color: var(--md-error);
-      background: color-mix(in srgb, var(--md-error-container) 35%, var(--md-surface-container-lowest));
+      background: color-mix(in srgb, var(--md-error-container) 45%, var(--md-surface-container-lowest));
     }
 
     .meta-row.ai {
       border-color: var(--md-primary);
-      background: color-mix(in srgb, var(--md-primary-container) 38%, var(--md-surface-container-lowest));
+      background: color-mix(in srgb, var(--md-primary-container) 45%, var(--md-surface-container-lowest));
     }
 
     .meta-row.hidden-ai {
-      opacity: 0.65;
+      opacity: 0.7;
       border-style: dashed;
       background: var(--md-surface-container);
     }
@@ -434,19 +908,21 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
       font-weight: 600;
       padding: 2px 7px;
-      border-radius: var(--md-radius-full);
+      border-radius: var(--md-radius-sm);
       background: var(--md-primary-container);
       color: var(--md-on-primary-container);
+      border: 1px solid rgba(163, 255, 18, 0.3);
       margin-left: 6px;
       vertical-align: middle;
     }
 
     .category-item.ai-featured {
       border-color: var(--md-primary);
-      background: color-mix(in srgb, var(--md-primary-container) 26%, var(--md-surface-container-lowest));
+      background: color-mix(in srgb, var(--md-primary-container) 28%, var(--md-surface-container-lowest));
     }
 
     .ai-summary-card {
@@ -454,7 +930,7 @@
       padding: 12px 14px;
       border-radius: var(--md-radius-md);
       background: var(--md-surface-container-lowest);
-      border: 1px solid var(--md-outline-variant);
+      border: 1px solid rgba(163, 255, 18, 0.35);
       display: grid;
       gap: 8px;
     }
@@ -467,7 +943,9 @@
       flex-wrap: wrap;
     }
 
-    /* Toolkit Switches */
+    /* ==========================================================================
+       Toolkit Switches
+       ========================================================================== */
     .category-grid {
       display: grid;
       gap: 10px;
@@ -484,23 +962,29 @@
       background: var(--md-surface-container-lowest);
       border: 1px solid var(--md-outline-variant);
       cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .category-item:hover {
+      border-color: var(--md-primary);
     }
 
     .category-info strong {
       display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
     }
 
     .category-info span {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--md-on-surface-variant);
     }
 
     .switch {
       position: relative;
       width: 48px;
-      height: 28px;
+      height: 26px;
       flex-shrink: 0;
     }
 
@@ -515,34 +999,37 @@
       inset: 0;
       background: var(--md-surface-container-highest);
       border: 1.5px solid var(--md-outline);
-      border-radius: var(--md-radius-full);
+      border-radius: 3px;
       transition: 0.2s ease;
     }
 
     .slider::before {
       content: '';
       position: absolute;
-      width: 18px;
-      height: 18px;
-      left: 4px;
+      width: 16px;
+      height: 16px;
+      left: 3px;
       top: 50%;
       transform: translateY(-50%);
-      border-radius: 50%;
+      border-radius: 2px;
       background: var(--md-outline);
       transition: 0.2s ease;
     }
 
-    .switch input:checked+.slider {
+    .switch input:checked + .slider {
       background: var(--md-primary);
       border-color: var(--md-primary);
+      box-shadow: 0 0 12px rgba(163, 255, 18, 0.35);
     }
 
-    .switch input:checked+.slider::before {
-      transform: translate(20px, -50%);
+    .switch input:checked + .slider::before {
+      transform: translate(22px, -50%);
       background: var(--md-on-primary);
     }
 
-    /* Comparison Banner */
+    /* ==========================================================================
+       Comparison Banner, Progress, Mobile Bar & Snackbar
+       ========================================================================== */
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -559,16 +1046,16 @@
     }
 
     .compare-num {
-      font-size: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
       font-weight: 700;
-      color: var(--md-primary);
+      color: var(--md-error);
     }
 
     .compare-box.after .compare-num {
-      color: var(--md-tertiary);
+      color: var(--md-primary);
     }
 
-    /* Progress Bar */
     .progress-wrap {
       margin-top: 14px;
       display: none;
@@ -580,7 +1067,7 @@
 
     .progress-track {
       height: 8px;
-      border-radius: var(--md-radius-full);
+      border-radius: 2px;
       background: var(--md-surface-container-highest);
       overflow: hidden;
     }
@@ -589,10 +1076,10 @@
       height: 100%;
       width: 0%;
       background: var(--md-primary);
+      box-shadow: 0 0 12px var(--md-primary);
       transition: width 0.25s ease;
     }
 
-    /* Sticky Mobile Action Bar */
     .mobile-bar {
       position: fixed;
       left: 0;
@@ -600,7 +1087,7 @@
       bottom: 0;
       z-index: 40;
       padding: 10px 16px calc(10px + var(--safe-bottom));
-      background: color-mix(in srgb, var(--md-surface-container) 94%, transparent);
+      background: color-mix(in srgb, var(--md-surface-container) 95%, transparent);
       backdrop-filter: blur(16px);
       border-top: 1px solid var(--md-outline-variant);
       display: none;
@@ -617,12 +1104,6 @@
       }
     }
 
-    @media (min-width: 900px) {
-      .mobile-bar {
-        display: none;
-      }
-    }
-
     .desktop-actions {
       display: none;
     }
@@ -636,17 +1117,19 @@
       }
     }
 
-    /* Snackbar / Toast */
     .snackbar {
       position: fixed;
       left: 50%;
       bottom: calc(80px + var(--safe-bottom));
       transform: translateX(-50%) translateY(24px);
-      background: var(--md-on-surface);
-      color: var(--md-surface);
-      padding: 12px 18px;
-      border-radius: var(--md-radius-full);
-      font-size: 0.85rem;
+      background: var(--md-surface-container-highest);
+      color: var(--md-primary);
+      border: 1px solid var(--md-primary);
+      box-shadow: var(--md-glow);
+      padding: 11px 18px;
+      border-radius: var(--md-radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
       font-weight: 500;
       opacity: 0;
       pointer-events: none;
@@ -670,7 +1153,7 @@
       border-radius: var(--md-radius-md);
       background: var(--md-surface-container-lowest);
       border: 1px solid var(--md-outline-variant);
-      font-size: 0.85rem;
+      font-size: 0.9rem;
     }
 
     .quality-row input[type="range"] {
@@ -680,17 +1163,50 @@
   </style>
 </head>
 
-<body>
+<body class="preloader-is--active">
+  <!-- Preloader Curtain (Website-GameOver) -->
+  <div class="preloader-overlay" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="pong-loader"></div>
+    </div>
+    <div class="preloader-label">Inicializando MetaClean // Engine Local</div>
+  </div>
+
+  <!-- Diagonal Geometric Corner Brackets (Website-GameOver) -->
+  <div class="landing-detail landing-detail--left" aria-hidden="true">
+    <span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span>
+  </div>
+  <div class="landing-detail-cover landing-detail-cover--left" aria-hidden="true">
+    <span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span>
+  </div>
+  <div class="landing-detail landing-detail--right" aria-hidden="true">
+    <span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span>
+  </div>
+  <div class="landing-detail-cover landing-detail-cover--right" aria-hidden="true">
+    <span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span>
+  </div>
+
   <!-- Top App Bar -->
   <header class="top-bar">
     <div class="top-bar-inner">
-      <button id="themeToggle" class="icon-btn" type="button" aria-label="Alternar tema claro ou escuro">
-        <span class="material-symbols-rounded" id="themeIcon">dark_mode</span>
-      </button>
+      <a href="#top" class="brand-lockup" aria-label="MetaClean Início">
+        <div class="brand-emblem">
+          <span class="material-symbols-rounded">shield</span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title" data-text="METACLEAN">METACLEAN</span>
+          <span class="brand-sub">Zero-Trace Metadata Cleaner</span>
+        </div>
+      </a>
+      <div class="top-bar-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Alternar tema claro ou escuro">
+          <span class="material-symbols-rounded" id="themeIcon">light_mode</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+  <main id="top" class="container">
     <!-- Upload Card -->
     <section class="card" aria-label="Carregar arquivo">
       <div class="card-header">
@@ -700,7 +1216,7 @@
         </h1>
         <button id="resetFileBtn" class="btn btn-outline btn-sm" type="button" style="display:none;">
           <span class="material-symbols-rounded" style="font-size:18px;">close</span>
-          Trocar arquivo
+          <span>Trocar arquivo</span>
         </button>
       </div>
 
@@ -711,18 +1227,18 @@
         <div class="dropzone-icon">
           <span class="material-symbols-rounded" style="font-size:30px;">add_photo_alternate</span>
         </div>
-        <div style="font-weight:600;font-size:1rem;">Arraste seu arquivo aqui ou toque para escolher</div>
-        <div style="color:var(--md-on-surface-variant);font-size:0.84rem;margin-top:4px;">
-          Imagens (JPEG, PNG, WebP) e PDF • Processamento local no navegador
+        <div class="dropzone-heading">Arraste seu arquivo aqui ou toque para escolher</div>
+        <div class="dropzone-sub">
+          Imagens (JPEG, PNG, WebP) e PDF • Processamento 100% local no navegador
         </div>
         <div class="upload-actions">
           <button id="pickFileBtn" class="btn btn-primary" type="button">
             <span class="material-symbols-rounded">folder_open</span>
-            Selecionar arquivo
+            <span>Selecionar arquivo</span>
           </button>
           <button id="cameraBtn" class="btn btn-tonal" type="button">
             <span class="material-symbols-rounded">photo_camera</span>
-            Câmera (Mobile)
+            <span>Câmera (Mobile)</span>
           </button>
         </div>
         <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
@@ -752,20 +1268,20 @@
           <div id="previewBox" class="preview-box"></div>
           <div id="fileMetaChips" class="file-meta-chips"></div>
           <div id="cleanedPreviewWrap" style="display:none;margin-top:14px;">
-            <div style="font-size:0.82rem;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
-              <span class="material-symbols-rounded" style="font-size:18px;color:var(--md-tertiary);">verified</span>
+            <div style="font-size:0.86rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+              <span class="material-symbols-rounded" style="font-size:18px;color:var(--md-primary);">verified</span>
               Resultado limpo (pré-visualização)
             </div>
             <div id="cleanedPreviewBox" class="preview-box"></div>
           </div>
           <div
             style="margin-top:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:0.88rem;">Metadados detectados</strong>
-            <span id="metaCountLabel" style="font-size:0.78rem;color:var(--md-on-surface-variant);">0 campos</span>
+            <strong style="font-size:0.95rem;letter-spacing:0.05em;text-transform:uppercase;">Metadados detectados</strong>
+            <span id="metaCountLabel" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--md-on-surface-variant);">0 campos</span>
           </div>
           <div id="aiSummaryCard" class="ai-summary-card" style="display:none;">
             <div class="ai-summary-top">
-              <span style="font-size:0.82rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+              <span style="font-size:0.86rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
                 <span class="material-symbols-rounded" style="font-size:18px;color:var(--md-primary);">psychology</span>
                 Rastros de IA &amp; proveniência detectados
               </span>
@@ -785,8 +1301,8 @@
             Toolkit de remoção
           </h2>
           <div style="display:flex;gap:6px;">
-            <button id="selectAllBtn" class="btn btn-outline btn-sm" type="button">Todos</button>
-            <button id="clearAllBtn" class="btn btn-outline btn-sm" type="button">Limpar</button>
+            <button id="selectAllBtn" class="btn btn-outline btn-sm" type="button"><span>Todos</span></button>
+            <button id="clearAllBtn" class="btn btn-outline btn-sm" type="button"><span>Limpar</span></button>
           </div>
         </div>
 
@@ -805,9 +1321,9 @@
 
           <div id="formatRow" class="quality-row" style="flex-wrap:wrap;">
             <span class="material-symbols-rounded" style="font-size:20px;color:var(--md-primary);">transform</span>
-            <label for="formatSelect" style="font-weight:500;">Formato de saída</label>
+            <label for="formatSelect" style="font-weight:600;">Formato de saída</label>
             <select id="formatSelect"
-              style="min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container-low);color:var(--md-on-surface);font-family:var(--font-sans);">
+              style="min-height:36px;padding:0 10px;border-radius:4px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface);font-family:var(--font-sans);font-weight:600;">
               <option value="auto">Manter original</option>
               <option value="image/jpeg">JPEG</option>
               <option value="image/webp">WebP</option>
@@ -817,27 +1333,26 @@
 
           <div id="qualityRow" class="quality-row">
             <span class="material-symbols-rounded" style="font-size:20px;color:var(--md-primary);">high_quality</span>
-            <label for="qualitySlider" style="font-weight:500;">Qualidade (JPEG/WebP)</label>
+            <label for="qualitySlider" style="font-weight:600;">Qualidade (JPEG/WebP)</label>
             <input id="qualitySlider" type="range" min="0.5" max="1" step="0.02" value="0.92" />
             <span id="qualityValue" style="font-family:var(--font-mono);width:44px;text-align:right;">92%</span>
           </div>
 
           <div class="compare-grid">
             <div class="compare-box">
-              <div style="font-size:0.75rem;color:var(--md-on-surface-variant);">ANTES</div>
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--md-on-surface-variant);">ANTES</div>
               <div id="beforeCount" class="compare-num">0</div>
-              <div id="beforeAiLabel" style="font-size:0.72rem;color:var(--md-on-surface-variant);">0 rastros de IA
-              </div>
+              <div id="beforeAiLabel" style="font-size:0.76rem;color:var(--md-on-surface-variant);">0 rastros de IA</div>
             </div>
             <div class="compare-box after">
-              <div style="font-size:0.75rem;color:var(--md-on-surface-variant);">DEPOIS (EST.)</div>
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--md-on-surface-variant);">DEPOIS (EST.)</div>
               <div id="afterCount" class="compare-num">0</div>
-              <div id="afterAiLabel" style="font-size:0.72rem;color:var(--md-tertiary);">0 rastros de IA</div>
+              <div id="afterAiLabel" style="font-size:0.76rem;color:var(--md-primary);">0 rastros de IA</div>
             </div>
           </div>
 
           <div id="progressWrap" class="progress-wrap">
-            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.75rem;margin-bottom:6px;">
               <span id="progressText">Limpando metadados...</span>
               <span id="progressPct">0%</span>
             </div>
@@ -849,11 +1364,11 @@
           <div class="desktop-actions">
             <button id="cleanBtnDesktop" class="btn btn-primary" type="button" disabled style="flex:1;">
               <span class="material-symbols-rounded">auto_fix_high</span>
-              Remover Metadados
+              <span>Remover Metadados</span>
             </button>
             <button id="downloadBtnDesktop" class="btn btn-tertiary" type="button" disabled>
               <span class="material-symbols-rounded">download</span>
-              Baixar Limpo
+              <span>Baixar Limpo</span>
             </button>
           </div>
         </div>
@@ -865,11 +1380,11 @@
   <div class="mobile-bar" id="mobileBar">
     <button id="cleanBtnMobile" class="btn btn-primary" type="button" disabled style="flex:1;">
       <span class="material-symbols-rounded">auto_fix_high</span>
-      Remover
+      <span>Remover</span>
     </button>
     <button id="downloadBtnMobile" class="btn btn-tertiary" type="button" disabled style="flex:1;">
       <span class="material-symbols-rounded">download</span>
-      Baixar
+      <span>Baixar</span>
     </button>
   </div>
 
@@ -1067,8 +1582,7 @@
 
     /* Theme Toggle */
     function initTheme() {
-      const saved = localStorage.getItem('metaclean-theme') ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const saved = localStorage.getItem('metaclean-theme') || 'dark';
       applyTheme(saved);
     }
 
@@ -1850,6 +2364,20 @@
     initTheme();
     renderToolkit();
     bindEvents();
+
+    /* Preloader (Website-GameOver animation) */
+    (function initPreloader() {
+      const dismissPreloader = () => {
+        setTimeout(() => {
+          document.body.classList.remove('preloader-is--active');
+        }, 380);
+      };
+      if (document.readyState === 'complete') {
+        dismissPreloader();
+      } else {
+        window.addEventListener('load', dismissPreloader, { once: true });
+      }
+    })();
   </script>
 </body>
 
